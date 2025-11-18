@@ -1,0 +1,2368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Seguridad - BBVA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: #f4f7fa;
+            margin: 0;
+            padding: 0;
+            color: #1a2e44;
+            transition: overflow 0.3s ease;
+        }
+
+        /* --- Encabezado FIJO (AJUSTADO PARA LÍNEA SEPARADORA) --- */
+        header {
+            background-color: #001391;
+            padding: 1em 2em;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1em; 
+            flex-wrap: wrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 80px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        header img {
+            height: 80px;
+            transition: transform 0.3s ease;
+            margin-right: 0; 
+        }
+
+        header img:hover {
+            transform: scale(1.05);
+        }
+
+        /* Contenedor Flex para la izquierda (Logo + Título) */
+        .header-title-container {
+            display: flex; 
+            align-items: center;
+            position: relative;
+            /* El espaciado lo hará el ::before en h1 */
+        }
+
+        header h1 {
+            font-size: 1.8em; 
+            font-family: 'DM Serif Display', serif;
+            color: #ffffff;
+            margin: 0; 
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            position: relative; /* Para poder usar el ::before */
+            transform: none; 
+            white-space: nowrap; 
+            padding-left: 1.5em; /* Espacio para el separador y un poco de aire */
+        }
+        
+        header h1::before { /* Esto crea la línea vertical ANTES del título */
+            content: '';
+            display: block;
+            width: 2px;
+            height: 50px; 
+            background-color: #20c3d0;
+            
+            /* Posicionamiento absoluto para que se coloque entre la imagen y el título */
+            position: absolute; 
+            left: 0.8em; /* Distancia respecto al borde izquierdo (es decir, de la imagen) */
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .search-and-menu-container {
+            display: flex;
+            align-items: center;
+            position: relative;
+            gap: 10px;
+        }
+
+        .search-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        /* --- CSS CORREGIDO (Ellipsis en Buscador) --- */
+        .search-bar {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid #20c3d0;
+            border-radius: 8px;
+            font-size: 1em;
+            color: #ffffff;
+            box-shadow: none;
+            width: 250px;
+            padding: 0.8em 3.5em 0.8em 1em;
+            transition: all 0.3s ease;
+            
+            /* --- AJUSTE AQUÍ --- */
+            white-space: nowrap;      /* Asegura que esté en una línea */
+            overflow: hidden;         /* Oculta lo que se desborda */
+            text-overflow: ellipsis;  /* Muestra "..." al final */
+        }
+
+        .search-bar::placeholder {
+            color: #20c3d0;
+            opacity: 1;
+        }
+
+        .search-bar.visible {
+            width: 300px;
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .search-bar:focus {
+            outline: none;
+            box-shadow: none;
+            border-color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .search-container i.search-icon {
+            position: absolute;
+            right: 1em;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #20c3d0;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .search-container i.search-icon:hover {
+            color: #ffffff;
+        }
+
+        .reset-icon {
+            position: absolute;
+            right: 3em;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #ff6b6b;
+            font-size: 1.2em;
+            cursor: pointer;
+            display: none;
+            transition: color 0.3s ease;
+        }
+
+        .reset-icon:hover {
+            color: #ff4d4d;
+        }
+
+        .search-bar.has-query ~ .reset-icon { /* MODIFICADO (tilde ~) para que funcione bien */
+            display: block;
+        }
+
+        /* --- CSS CORREGIDO (Posición Sugerencias) --- */
+        .suggestions {
+            position: absolute;
+            top: 100%; /* Se posiciona debajo del contenedor de búsqueda */
+            left: 0;   /* Se alinea a la izquierda */
+            margin-top: 8px; /* Un pequeño espacio */
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 1100;
+            display: none;
+            width: 100%; /* Ancho del contenedor de búsqueda */
+            min-width: 250px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .suggestions div {
+            padding: 1em;
+            color: #1a2e44;
+            cursor: pointer;
+            border-bottom: 1px solid #e6ecf2;
+            transition: background-color 0.3s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .suggestions div:last-child {
+            border-bottom: none;
+        }
+
+        /* --- CSS CORREGIDO (Hover Sugerencias) --- */
+        .suggestions div:hover {
+            background-color: #e6f0fa;
+            color: #001391;
+            
+            /* --- AJUSTE AQUÍ --- */
+            white-space: normal;  /* Permite que el texto salte a la siguiente línea */
+            overflow: visible;    /* Asegura que el contenido sea visible si se expande */
+            text-overflow: unset; /* Quita los "..." */
+            position: relative;   /* Necesario para el z-index */
+            z-index: 10;          /* Asegura que flote sobre otros items de la lista */
+        }
+
+        /* --- Estilos Menú Lateral (Sidebar) --- */
+        .menu-wrapper {
+            position: relative;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+            z-index: 1201; 
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 1.5em;
+            cursor: pointer;
+            padding: 0.5em;
+            border-radius: 8px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .menu-toggle:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #20c3d0;
+        }
+        
+        .sidebar-menu {
+            position: fixed;
+            top: 0;
+            right: 0;
+            height: 100%;
+            width: 300px;
+            background-color: #ffffff;
+            box-shadow: -4px 0 12px rgba(0, 0, 0, 0.15);
+            z-index: 1100;
+            transform: translateX(100%);
+            transition: transform 0.4s ease-in-out;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-menu.visible {
+            transform: translateX(0);
+        }
+
+        .sidebar-header {
+            background-color: #001391;
+            color: #ffffff;
+            padding: 1em 1.5em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            min-height: 80px; 
+            font-size: 1.2em;
+        }
+
+        .sidebar-close-btn {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 1.8em;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .sidebar-close-btn:hover {
+            color: #ff6b6b;
+        }
+
+        /* --- CSS CORREGIDO (Contenedor de Enlaces) --- */
+        .sidebar-links {
+            padding: 1em 0;
+            overflow-y: auto;   /* Se mantiene por si hay muchos enlaces */
+            overflow-x: hidden;  /* NUEVO: Oculta el scroll horizontal */
+            flex-grow: 1;       /* NUEVO: Hace que llene el espacio vertical */
+        }
+
+        .sidebar-links a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 1em 1.5em;
+            text-decoration: none;
+            color: #1a2e44;
+            font-size: 1em;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .sidebar-links a:hover {
+            background-color: #e6f0fa;
+            color: #001391;
+        }
+
+        .sidebar-links a i {
+            color: #20c3d0;
+            font-size: 1.2em;
+        }
+
+        /* Control de Íconos */
+        .menu-toggle.active i.fa-bars {
+            display: none;
+        }
+        .menu-toggle.active i.fa-times {
+            display: block;
+            color: #ff6b6b;
+        }
+        i.fa-times#closeIcon {
+             display: none; 
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .hero {
+            background-color: #ffffff;
+            padding: 1em 2em;
+            text-align: center;
+            margin-top: 110px;
+            margin-bottom: 1.5em;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(0, 68, 129, 0.2);
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            animation: fadeInUp 1s ease-out;
+            border: 2px solid #a3d8f4;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero p {
+            font-size: 1em;
+            color: #000519;
+            margin: 0;
+            line-height: 1.4;
+            max-width: 900px;
+            margin: 0 auto;
+            font-style: normal;
+            font-weight: 400;
+            font-family: 'Source Serif 4', serif;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .container {
+            max-width: 1300px;
+            margin: 20px auto 0 auto;
+            padding: 2.5em;
+            background-color: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(26, 46, 68, 0.1);
+            opacity: 1;
+            animation: slideDown 0.5s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- SECCIÓN DE CATEGORÍAS (Ajustado con Grid) --- */
+        .tab-buttons-wrapper {
+            background-color: #f8f9fa;
+            padding: 1em;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            margin-bottom: 1.5em;
+            
+            /* Grid para el título, botones y carrusel */
+            display: grid;
+            grid-template-columns: repeat(3, minmax(300px, 1fr)); 
+            grid-template-rows: auto 1fr; 
+            gap: 0.5em 1em;
+            justify-content: center;
+            max-width: 1300px;
+            margin: 0 auto 1.5em auto;
+            padding-bottom: 1.5em;
+        }
+
+        .category-title {
+            text-align: center;
+            color: #001391;
+            padding: 0.8em 0;
+            margin: 0;
+            font-size: 1.1em;
+            font-weight: 700;
+            
+            /* Ocupa las dos primeras columnas */
+            grid-column: 1 / span 2; 
+            grid-row: 1; 
+        }
+
+        .tab-groups-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5em;
+            
+            /* Ocupa la segunda fila, columnas 1 y 2 */
+            grid-column: 1 / span 2;
+            grid-row: 2; 
+        }
+
+        .tab-group-box {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 1em;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e9ecef;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8em;
+            flex: 1;
+            min-width: 280px; 
+        }
+
+        /* --- CARRUSEL DE NOTICIAS (Ajustado con Grid) --- */
+        .news-carousel-box {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e9ecef;
+            overflow: hidden;
+            position: relative;
+            
+            /* Ocupa las dos filas (se estira) y la última columna */
+            grid-row: 1 / span 2; 
+            grid-column: 3; 
+            
+            min-height: 250px; 
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .carousel-slides-container {
+            position: relative;
+            flex-grow: 1;
+        }
+        
+        .carousel-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .carousel-slide.active {
+            opacity: 1;
+            z-index: 10;
+        }
+        
+        .carousel-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+
+        .carousel-slide::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0));
+            z-index: 1;
+        }
+        
+        .slide-content {
+            position: relative;
+            z-index: 2;
+            padding: 1.5em;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+            color: #ffffff;
+        }
+
+        .slide-content h4 {
+            margin: 0;
+            font-size: 1.2em;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .slide-content p {
+            margin: 0.5em 0 0 0;
+            font-size: 0.9em;
+            font-weight: 400;
+        }
+
+        .carousel-dots {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 11;
+            display: flex;
+            gap: 8px;
+            padding: 5px;
+            background-color: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.5);
+            border: 2px solid rgba(0, 19, 145, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 0;
+            margin: 0;
+            flex-shrink: 0;
+        }
+
+        .dot.active {
+            background-color: #20c3d0;
+            border-color: #001391;
+            transform: scale(1.1);
+        }
+
+        .dot:hover {
+            background-color: #ffffff;
+        }
+
+        /* --- BOTONES DE PESTAÑAS (Existente) --- */
+        .tab-group-box .tab-button {
+            margin: 0;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            background-color: #f8f9fa;
+            padding: 0.9em 1.2em;
+            font-size: 0.95em;
+            justify-content: flex-start;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+            font-weight: 700;
+            color: #001391;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-group-box .tab-button .tab-name {
+            font-weight: 700;
+        }
+
+        .tab-group-box .tab-button .count-badge {
+            font-weight: 900;
+            background-color: #20c3d0;
+            color: #ffffff;
+            border-radius: 4px;
+            padding: 2px 6px;
+            margin-left: 5px;
+            font-size: 0.85em;
+            display: none;
+        }
+
+        .tab-group-box .tab-button.has-results .count-badge {
+            display: inline;
+        }
+
+        .tab-group-box .tab-button:hover:not(.active),
+        .tab-group-box .tab-button:focus:not(.active) {
+            background-color: #edf2f7;
+            border-color: #004481;
+            outline: 2px solid #004481;
+            outline-offset: 2px;
+        }
+
+        .tab-group-box .tab-button.active {
+            background-color: #001391;
+            color: #ffffff;
+            border-color: #001391;
+            box-shadow: 0 2px 6px rgba(0, 19, 145, 0.3);
+        }
+
+        .tab-group-box .tab-button.active i {
+            color: #a3d8f4;
+        }
+
+        .tab-group-box .tab-button.active .count-badge {
+            background-color: #ffffff;
+            color: #001391;
+        }
+
+        .tab-group-box .tab-button i {
+            color: #20c3d0;
+            margin-right: 0.5em;
+        }
+
+        .tab-content {
+            padding: 0;
+            display: none;
+            min-height: 250px;
+            margin-bottom: 2em;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+            padding-top: 1.5em;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5em;
+            padding: 1.5em;
+            padding-top: 1.5em;
+        }
+
+        .container .card-grid {
+            padding-top: 0;
+        }
+
+        .content .card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2em;
+            border-radius: 8px;
+            background-color: #e6f0fa;
+            color: #001391;
+            border: 1px solid #a3d8f4;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+            cursor: pointer;
+            text-align: left;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            line-height: 1.4;
+            text-decoration: none;
+            outline: 2px solid transparent;
+            outline-offset: 2px;
+        }
+
+        .content .card:hover,
+        .content .card:focus {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(26, 46, 68, 0.3);
+            background-color: #d4edfc;
+            color: #1a2e44;
+            outline: 2px solid #004481;
+        }
+
+        .content .card span {
+            font-size: 1em;
+            font-weight: 500;
+            display: block;
+            margin-right: 1em;
+            color: inherit;
+        }
+
+        .content .card i.external-link-icon {
+            color: #20c3d0;
+            font-size: 1.1em;
+            flex-shrink: 0;
+            transition: color 0.3s ease;
+        }
+
+        .content .card:hover i.external-link-icon,
+        .content .card:focus i.external-link-icon {
+            color: #001391;
+        }
+
+        /* --- FAQ DESPLEGABLE (Existente) --- */
+
+        .faq-toggle-container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(26, 46, 68, 0.08);
+            margin-top: 2em;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        #toggleFaqButton {
+            display: block;
+            width: 100%;
+            padding: 1.5em;
+            background-color: #001391;
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #toggleFaqButton:hover {
+            background-color: #004481;
+        }
+
+        #toggleFaqButton i {
+            transition: transform 0.3s ease;
+        }
+
+        #toggleFaqButton[aria-expanded="true"] i {
+            transform: rotate(180deg);
+        }
+
+        .faq-content-wrapper {
+            max-height: 0; 
+            overflow: hidden; 
+            transition: max-height 0.7s ease-in-out;
+        }
+
+        .faq {
+            padding: 2em;
+            margin-top: 0; 
+        }
+
+        .faq h3 {
+            padding-top: 2em; 
+            margin-bottom: 1.5em;
+            color: #001391;
+            text-align: center;
+            font-size: 1.8em;
+            font-family: 'DM Serif Display', serif;
+        }
+
+        .faq details {
+            margin-bottom: 1em;
+            padding: 0.5em;
+            border-left: 4px solid #20c3d0;
+            transition: background-color 0.3s ease;
+        }
+        
+        .faq details:hover {
+            background-color: #d4edfc;
+        }
+
+        .faq summary:focus {
+            outline: 2px solid #004481;
+            outline-offset: 2px;
+        }
+
+        .faq summary {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #001391;
+            padding: 0.5em;
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+            cursor: pointer;
+        }
+
+        .faq summary i {
+            color: #20c3d0;
+            font-size: 1.3em;
+        }
+
+        .faq p {
+            font-size: 0.95em;
+            color: #042e63;
+            padding: 0 1em;
+        }
+
+        .faq p a {
+            color: #004481;
+            font-weight: bold;
+        }
+
+        .faq p a:hover {
+            text-decoration: none;
+            color: #20c3d0;
+        }
+        
+        /* --- ESTILOS: SECCIÓN DE LIDERAZGO (COMPACTA Y ESTÉTICA) --- */
+        .management-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            z-index: 9999; 
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+            overflow-y: auto; 
+            padding-top: 100px; /* Ajustado */
+            padding-bottom: 20px;
+        }
+
+        .management-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .management-close-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: #001391;
+            z-index: 10000;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            height: 60px; /* Ajustado */
+        }
+
+        #managementCloseBtn {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 1.1em;
+            font-weight: 700;
+            padding: 1em 1.5em;
+            cursor: pointer;
+            display: block;
+            width: 100%;
+            text-align: right;
+            transition: color 0.3s ease;
+        }
+
+        #managementCloseBtn:hover {
+            color: #ff6b6b;
+        }
+
+        #managementCloseBtn i {
+            margin-right: 10px;
+            font-size: 1.5em;
+            vertical-align: middle;
+        }
+
+        #managementCloseBtn:hover {
+            color: #ff6b6b;
+        }
+        
+        /* Contenido del Management Section dentro del Overlay */
+        .management-section {
+            padding-top: 1em; /* Ajustado */
+            padding-bottom: 2em;
+            text-align: center;
+            max-width: 1200px;
+            margin: 0 auto; /* Ajustado */
+            padding: 0 1em;
+            background-color: transparent; 
+            border: none;
+        }
+
+        .management-section-title {
+            color: #001391;
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.6em; /* Ajustado */
+            margin-bottom: 0.8em; /* Ajustado */
+            border-bottom: 1px solid #e6ecf2;
+            padding-bottom: 0.5em;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            font-weight: 700;
+        }
+
+        .management-leader {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.5em;
+        }
+
+        .management-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.0em 0.5em; /* Ajustado */
+            padding: 0 0.5em;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .management-profile {
+            width: 80px; /* Ajustado */
+            text-align: center;
+            flex-shrink: 0;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            padding: 0.3em; /* Ajustado */
+            border-radius: 8px;
+        }
+
+        .management-profile:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 10px rgba(0, 19, 145, 0.1);
+        }
+
+        .profile-image-container {
+            width: 70px; /* Ajustado */
+            height: 70px; /* Ajustado */
+            margin: 0 auto 3px auto; /* Ajustado */
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid #e6f0fa;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .management-profile:hover .profile-image-container {
+            border-color: #20c3d0;
+            box-shadow: 0 4px 8px rgba(0, 19, 145, 0.2);
+        }
+
+        .profile-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .management-profile h4 {
+            margin: 0.3em 0 0;
+            font-size: 0.85em; /* Ajustado */
+            font-weight: 700;
+            color: #1a2e44;
+        }
+
+        .management-profile .role {
+            margin: 0;
+            font-size: 0.75em;
+            color: #004481;
+            font-weight: 500;
+            display: block;
+        }
+
+        .management-profile.main-leader {
+            border: 1px solid #001391;
+            padding: 0.6em; /* Ajustado */
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 19, 145, 0.15);
+            width: 110px; /* Ajustado */
+            margin-bottom: 0.8em;
+            background-color: #eaf3fa;
+        }
+
+        .management-profile.main-leader .profile-image-container {
+            width: 90px; /* Ajustado */
+            height: 90px; /* Ajustado */
+            border-color: #001391;
+        }
+
+        .management-profile.main-leader:hover .profile-image-container {
+            border-color: #20c3d0;
+        }
+
+        /* --- MEDIA QUERIES (Ajustadas para la nueva Grid y Header) --- */
+        @media (max-width: 900px) {
+            .search-bar.visible { width: 250px; }
+            .hero { margin-top: 100px; }
+            
+            .tab-buttons-wrapper {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto auto;
+                gap: 1em;
+            }
+            .category-title {
+                grid-column: 1;
+                grid-row: 1;
+            }
+            .tab-groups-container {
+                grid-column: 1;
+                grid-row: 2;
+                flex-direction: column;
+            }
+            .news-carousel-box {
+                grid-column: 1;
+                grid-row: 3;
+                min-height: 200px; 
+            }
+
+            .card-grid { grid-template-columns: 1fr; }
+            
+            .management-section-title {
+                font-size: 1.5em;
+            }
+            /* Ajustes header en 900px */
+            header h1 {
+                font-size: 1.5em;
+                padding-left: 1.2em;
+            }
+            header h1::before {
+                height: 40px; 
+                left: 0.6em;
+            }
+            
+        }
+
+        @media (max-width: 600px) {
+            header img { height: 60px; }
+            .hero { margin-top: 80px; }
+            .tab-group-box { min-width: 100%; }
+            
+            /* Ajustes header en 600px */
+            header img { height: 60px; }
+            header h1 {
+                font-size: 1.2em;
+                padding-left: 1em;
+            }
+            header h1::before {
+                height: 35px;
+                left: 0.5em;
+            }
+            header {
+                padding: 0.8em 1em;
+                height: 70px;
+            }
+        }
+
+        /* --- CHATBOT (MODIFICADO PARA GRUPO FAB) --- */
+
+        .chatbot-container {
+            position: fixed;
+            bottom: 90px; /* Ajustado para estar sobre el grupo FAB */
+            right: 20px;
+            width: 350px;
+            max-height: 500px;
+            background-color: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 68, 129, 0.2);
+            display: none;
+            flex-direction: column;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .chatbot-header {
+            background: linear-gradient(90deg, #004481, #20c3d0);
+            color: #ffffff;
+            padding: 1em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-header h3 {
+            margin: 0;
+            font-size: 1.2em;
+        }
+
+        .close-chat {
+            cursor: pointer;
+            font-size: 1.2em;
+        }
+
+        .chatbot-body {
+            flex-grow: 1;
+            padding: 1em;
+            overflow-y: auto;
+            background-color: #f7f9fb;
+        }
+
+        .chat-message {
+            display: flex;
+            margin-bottom: 0.8em;
+        }
+
+        .chat-message.user {
+            justify-content: flex-end;
+        }
+
+        .chat-message.bot {
+            justify-content: flex-start;
+        }
+
+        .chat-message .message {
+            padding: 0.8em;
+            border-radius: 15px;
+            max-width: 80%;
+            line-height: 1.4;
+            font-size: 0.95em;
+        }
+
+        .chat-message.user .message {
+            background-color: #001391;
+            color: #ffffff;
+            border-bottom-right-radius: 5px;
+        }
+
+        .chat-message.bot .message {
+            background-color: #e6f0fa;
+            color: #1a2e44;
+            border: 1px solid #d4edfc;
+            border-bottom-left-radius: 5px;
+        }
+
+        .chat-message.loading .message {
+            background-color: #f7f9fb;
+            color: #001391;
+            border: none;
+            padding: 0.8em 0.5em 0.8em 0.8em;
+            min-width: 50px;
+            display: flex;
+            align-items: center;
+        }
+
+        .loading-dots span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #20c3d0;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+
+        .chat-input-container {
+            display: flex;
+            padding: 1em;
+            border-top: 1px solid #e6ecf2;
+            background-color: #ffffff;
+        }
+
+        .chat-input {
+            flex-grow: 1;
+            padding: 0.7em;
+            border: 1px solid #ccc;
+            border-radius: 20px;
+            margin-right: 0.5em;
+            font-size: 0.9em;
+        }
+
+        .chat-send {
+            background-color: #20c3d0;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .chat-send:hover {
+            background-color: #001391;
+        }
+
+        .chat-message.bot a {
+            color: #004481;
+            font-weight: bold;
+            text-decoration: underline;
+            word-break: break-word;
+        }
+
+        /* --- FOOTER (existentes) --- */
+        footer {
+            background-color: #001391;
+            color: #f4f7fa;
+            text-align: center;
+            padding: 1.5em;
+            margin-top: 2em;
+            font-size: 0.9em;
+        }
+
+        footer a {
+            color: #a3d8f4;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        footer a:hover {
+            color: #ffffff;
+            text-decoration: underline;
+        }
+
+        /* --- ESTILOS: GRUPO DE BOTONES FLOTANTES (NUEVO) --- */
+        
+        /* 1. El contenedor principal que agrupa todo */
+        .fab-wrapper {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 999; /* Debajo del chat (1000) */
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 12px; /* Espacio entre los botones */
+        }
+
+        /* 2. Estilo para el NUEVO botón de sugerencias (basado en .chatbot-button) */
+        .fab-action {
+            background: linear-gradient(135deg, #ffc107, #ff9800); /* Color sugerencia (amarillo/naranja) */
+            color: #ffffff;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            font-size: 1.8em;
+            transition: all 0.3s ease, transform 0.3s ease, opacity 0.3s ease;
+        }
+        .fab-action:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+        }
+
+        /* 3. El botón de Toggle (la flecha) */
+        .fab-toggle-all {
+            background-color: #001391;
+            color: #ffffff;
+            border: 2px solid #20c3d0;
+            border-radius: 50%;
+            width: 50px; /* Tamaño intermedio */
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            z-index: 1001; /* Siempre encima de los otros botones */
+            transition: all 0.3s ease;
+            font-size: 1.3em;
+            order: 3; /* Se asegura que esté al final */
+        }
+        .fab-toggle-all:hover {
+            background-color: #004481;
+            transform: scale(1.1);
+        }
+        .fab-toggle-all i {
+            transition: transform 0.3s ease-in-out;
+        }
+
+        /* 4. MODIFICACIÓN al .chatbot-button existente */
+        .chatbot-button {
+            /* Eliminamos el posicionamiento fijo para que viva en el 'wrapper' */
+            position: relative; 
+            bottom: auto;
+            right: auto;
+            /* Añadimos la transición para ocultarlo */
+            transition: all 0.3s ease, transform 0.3s ease, opacity 0.3s ease;
+            order: 2; /* Orden del botón de chat */
+            
+            /* Estilos base que ya tenía, pero asegurados */
+            background: linear-gradient(135deg, #004481, #20c3d0);
+            color: #ffffff;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 68, 129, 0.3);
+            cursor: pointer;
+        }
+        .chatbot-button i.fas.fa-robot {
+            font-size: 1.8em;
+            color: #ffffff;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        }
+        .chatbot-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 18px rgba(0, 68, 129, 0.5);
+        }
+
+        /* Asignamos orden al nuevo botón */
+        .fab-action {
+            order: 1; 
+        }
+
+        /* 5. El estado COLAPSADO (cuando se ocultan) */
+        .fab-wrapper.collapsed .fab-action,
+        .fab-wrapper.collapsed .chatbot-button {
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.5) translateX(30px); /* Efecto de "salir" */
+            height: 0; 
+            margin: 0;
+            pointer-events: none; /* Evita clics accidentales */
+        }
+        
+        /* 6. La flecha gira cuando está colapsado */
+        .fab-wrapper.collapsed .fab-toggle-all i {
+            transform: rotate(180deg); 
+        }
+        
+        /* --- ESTILOS: Popups del Menú Lateral (NUEVO) --- */
+        
+        /* 1. Hacemos 'relativo' el enlace para anclar el popup */
+        .sidebar-links a.sidebar-link-with-popup {
+            position: relative; 
+            overflow: visible; /* Permite que el popup se vea */
+        }
+
+        /* 2. El popup (el <span>) - Estado Oculto (CSS CORREGIDO) */
+        .sidebar-popup {
+            display: block;
+            position: absolute;
+            top: 90%; /* Posición justo debajo del enlace */
+            left: 1.5em; /* Alineado con el padding del texto del enlace */
+            right: 1.5em;    /* NUEVO: Se ajusta al borde derecho */
+            width: auto;     /* MODIFICADO: Dejamos que left/right definan el ancho */
+            
+            /* Estilo similar al del buscador */
+            background-color: #ffffff;
+            color: #1a2e44;
+            border-radius: 8px;
+            padding: 1em;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            border: 1px solid #e6ecf2;
+            
+            font-size: 0.9em;
+            font-weight: 400; /* Texto normal */
+            line-height: 1.4;
+            
+            z-index: 1300; /* Encima de todo en el sidebar */
+            
+            /* Animación de entrada */
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(5px);
+            transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.3s ease;
+            pointer-events: none; /* No interfiere con el cursor */
+        }
+        .sidebar-popup b {
+            color: #001391; /* Resaltar el título */
+        }
+
+        /* 3. El popup - Estado Visible (al hacer hover en el <a>) */
+        .sidebar-links a.sidebar-link-with-popup:hover .sidebar-popup {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-title-container"> 
+            <img src="https://corporatiaplay.com/wp-content/uploads/2019/07/Logo-BBVA.png" alt="BBVA Logo">
+            <h1>Portal de Seguridad</h1>
+        </div>
+        
+        <div class="search-and-menu-container">
+            
+            <div class="search-container">
+                <input type="text" id="searchInput" class="search-bar hidden" placeholder="Buscar...">
+                <i class="fas fa-search search-icon" id="searchIcon"></i>
+                <i class="fas fa-times reset-icon" id="resetIcon"></i>
+                <div class="suggestions" id="suggestions"></div>
+            </div>
+            
+            <div class="menu-wrapper">
+                <button class="menu-toggle" id="menuToggle" aria-label="Menú Principal">
+                    <i class="fas fa-bars" id="hamburgerIcon"></i>
+                    <i class="fas fa-times" id="closeIcon"></i> 
+                </button>
+            </div>
+            
+        </div>
+        
+    </header>
+    
+    <div class="sidebar-menu" id="sidebarMenu">
+        
+        <div class="sidebar-header">
+            <span>Menú de Acceso Rápido</span>
+            <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Cerrar Menú">
+                 <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="sidebar-links">
+            
+            <a href="https://sites.google.com/bbva.com/portaldeseguridad/espa%C3%B1ol?authuser=0" target="_blank" class="sidebar-link-with-popup">
+                <i class="fas fa-globe"></i>
+                Portal Global
+                <span class="sidebar-popup">
+                    <b>Portal de seguridad global</b>, encontrarás todos los avisos de Holding.
+                </span>
+            </a>
+            
+            <a href="#" target="_blank" class="sidebar-link-with-popup">
+                <i class="fas fa-shield-alt"></i>
+                Accede al Site de Desarrollo Seguro
+                <span class="sidebar-popup">
+                    Descubre las mejores prácticas y herramientas para un desarrollo de software seguro.
+                </span>
+            </a>
+            
+            <a href="#" id="toggleManagementLink" class="sidebar-link-with-popup"> <i class="fas fa-users"></i>
+                Conoce Nuestro Equipo
+                <span class="sidebar-popup">
+                    Conoce a los líderes de Corporate Security que trabajan para protegerte.
+                </span>
+            </a>
+            
+            <a href="#" target="_blank" class="sidebar-link-with-popup">
+                <i class="fas fa-headset"></i>
+                Soporte Especializado
+                <span class="sidebar-popup">
+                    Contacta directamente con el equipo de soporte para incidencias complejas.
+                </span>
+            </a>
+
+        </div>
+        
+    </div>
+    <div class="hero">
+        <div class="hero-content">
+            <p>Descubre de manera rápida y sencilla todas las herramientas y recursos que Corporate Security pone a tu disposición para optimizar tu día a día y garantizar la seguridad de todos.</p>
+        </div>
+    </div>
+    
+    <div class="container" id="contentSection">
+        
+        <div class="tab-buttons-wrapper">
+            
+            <h3 class="category-title">Selecciona la categoría que quieres consultar:</h3>
+            
+            <div class="news-carousel-box">
+                <div class="carousel-slides-container">
+                    
+                    <div class="carousel-slide active" data-link="#" tabindex="0">
+                        <img src="https://i.imgur.com/HUfbMvC.png" alt="Actualización de Procesos de Seguridad">
+                        <div class="slide-content">
+                            <h4>¡Novedades en Flujos de Seguridad!</h4>
+                            <p>Hemos optimizado los procesos de acceso para una experiencia más rápida.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="carousel-slide" data-link="#" tabindex="0">
+                        <img src="https://i.imgur.com/Ub2TJRe.png" alt="Noticia de Capacitación">
+                        <div class="slide-content">
+                            <h4>Capacitación Obligatoria de Ciberseguridad</h4>
+                            <p>Fechas y enlaces para el nuevo módulo de concientización.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="carousel-slide" data-link="#" tabindex="0">
+                        <img src="https://i.imgur.com/hG6wKxp.png" alt="Guía de Gestor de Identidades">
+                        <div class="slide-content">
+                            <h4>Publicada la Guía Rápida de IDM</h4>
+                            <p>Aprende a gestionar perfiles de forma eficiente en menos de 5 minutos.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="carousel-dots" id="carouselDots">
+                    <button class="dot active" data-slide-index="0" aria-label="Noticia 1"></button>
+                    <button class="dot" data-slide-index="1" aria-label="Noticia 2"></button>
+                    <button class="dot" data-slide-index="2" aria-label="Noticia 3"></button>
+                </div>
+            </div>
+            
+            <div class="tab-groups-container">
+                <div class="tab-group-box">
+                    <button class="tab-button" onclick="openTab(event, 'tab-workday')" data-category="Colaboradores WorkDay">
+                        <i class="fas fa-users"></i> <span class="tab-name">Colaboradores WorkDay</span><span class="count-badge"></span>
+                    </button>
+                    <button class="tab-button" onclick="openTab(event, 'tab-profiles')" data-category="Profiles & Access">
+                        <i class="fas fa-user-lock"></i> <span class="tab-name">Profiles & Access</span><span class="count-badge"></span>
+                    </button>
+                    <button class="tab-button" onclick="openTab(event, 'tab-idm')" data-category="Gestión de IDM">
+                        <i class="fas fa-id-card"></i> <span class="tab-name">Gestión de IDM</span><span class="count-badge"></span>
+                    </button>
+                    <button class="tab-button" onclick="openTab(event, 'tab-reports')" data-category="Reportes Críticos">
+                        <i class="fas fa-exclamation-triangle"></i> <span class="tab-name">Reportes Críticos</span><span class="count-badge"></span>
+                    </button>
+                </div>
+
+                <div class="tab-group-box">
+                    <button class="tab-button" onclick="openTab(event, 'tab-tools')" data-category="Otras Herramientas">
+                        <i class="fas fa-tools"></i> <span class="tab-name">Otras Herramientas</span><span class="count-badge"></span>
+                    </button>
+                    <button class="tab-button" onclick="openTab(event, 'tab-admin')" data-category="Accesos Admin">
+                        <i class="fas fa-shield-alt"></i> <span class="tab-name">Accesos Admin</span><span class="count-badge"></span>
+                    </button>
+                    <button class="tab-button" onclick="openTab(event, 'tab-audit')" data-category="Auditorías & Info">
+                        <i class="fas fa-search"></i> <span class="tab-name">Auditorías & Info</span><span class="count-badge"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-workday" class="tab-content" data-category="Colaboradores WorkDay">
+            <div class="card-grid content">
+                <a class="card" href="https://bbva-fusion-latam.atlassian.net/servicedesk/customer/portal/166/group/137/create/1255" target="_blank" data-keywords="registrar desactivar actualizar colaborador externo workday fecha contrato cargo jefe" tabindex="0">
+                    <span>¿Quieres registrar, desactivar o actualizar datos como fecha de contrato, cargo o jefe de un colaborador externo en WorkDay?</span>
+                    <i class="fas fa-external-link-alt external-link-icon"></i>
+                </a>
+                <a class="card" href="https://bbva-fusion-latam.atlassian.net/servicedesk/customer/portal/166/group/137/create/365" target="_blank" data-keywords="renovar fecha final contrato colaborador externo workday" tabindex="0">
+                    <span>¿Quieres renovar la fecha final del contrato de un colaborador externo en WorkDay?</span>
+                    <i class="fas fa-external-link-alt external-link-icon"></i>
+                </a>
+            </div>
+        </div>
+
+        <div id="tab-profiles" class="tab-content" data-category="Profiles & Access">
+            <div class="card-grid content">
+                <a class="card" href="https://bbva-fusion-latam.atlassian.net/servicedesk/customer/portal/166/group/137/create/1816" target="_blank" data-keywords="problemas acceso app profiles access permisos" tabindex="0">
+                    <span>¿Tienes líos para acceder a una app de Profiles & Access o con los permisos asignados?</span>
+                    <i class="fas fa-external-link-alt external-link-icon"></i>
+                </a>
+                <a class="card" href="https://bbva-fusion-latam.atlassian.net/servicedesk/customer/portal/166/group/137/create/379" target="_blank" data-keywords="desbloqueo cuenta buzon correo token profiles access" tabindex="0">
+                    <span>¿Necesitas desbloqueo tu cuenta, un buzón de correo genérico o un token de acceso en una app de Profiles & Access?</span>
+                    <i class="fas fa-external-link-alt external-link-icon"></i>
+                </a>
+                <a class="card" href="https://bbva-fusion-latam.atlassian.net/servicedesk/customer/portal/166/group/137/create/362" target="_blank" data-keywords="asignar temporal puesto centro costos ausentismo profiles access" tabindex="0">
+                    <span>¿Necesitas asignar temporalmente un puesto o centro de costos a un usuario externo, o reportar un ausentismo como vacaciones, licencias o incapacidades para desactivar accesos en Profiles & Access?</span>
+                    <i class="fas fa-external-link-alt external-link-icon"></i>
+                </a>
+                <a class="card" href="https://bbva-fusion-latam.atlassian.net/servicedesk/customer/portal/166/group/137/create/1354" target="_blank" data-keywords="crear dar baja actualizar perfiles centros costo profiles access" tabindex="0">
+                    <span>¿Quieres crear un nuevo usuario, dar de baja a alguno, o tal vez actualizar datos como perfiles o centros de costo?</span>
+                    <i class="fas fa-external-link-alt external-link-icon"></i>
+                </a>
+            </div>
+        </div>
+
+        <div id="tab-idm" class="tab-content" data-category="Gestión de IDM">
+            <div class="card-grid content">
+                <a class="card" href="https://bbva-fusion-latam.atlassian.net/servicedesk/customer/portal/166/group/137/create/376" target="_blank" data-keywords="registrar dar baja actualizar datos perfiles idm" tabindex="0">
+                    <span>¿Te echo una mano con el Gestor de Identidades IDM? Puedo ayudarte si necesitas registrar un nuevo usuario, dar de baja a alguien o actualizar datos y perfiles.</span>
+                    <i class="fas fa-external-link-alt external-link-icon"></i>
+                </a>
+            </div>
+        </div>
+
+        <div id="tab-tools" class="tab-content" data-category="Otras Herramientas">
+            <div class="card-grid content">
+                <a class="card" href="https://bbva-fusion-latam.atlassian.net/servicedesk/customer/portal/166/group/137/create/351" target="_blank" data-keywords="registrar usuario dimension" tabindex="0">
+                    <span>¿Quieres registrar un usuario en DIMENSION?</span>
+                    <i class="fas fa-external-link-alt external-link-icon"></i>
+                </a>
+                <a class="card" href="https://bbva-fusion-latam.atlassian.net/servicedesk/customer/portal/166/group/137/create/374" target="_blank" data-keywords="cambiar urgentemente centro costos usuario externo nacar" tabindex="0">
+                    <span>¿Necesitas cambiar urgentemente el centro de costos de un usuario externo en NACAR?</span>
+                    <i class="fas fa-external-link-alt external-link-icon"></i>
+                </a>
+            </div>
+        </div>
+
+        <div id="tab-admin" class="tab-content" data-category="Accesos Admin">
+            <div class="card-grid content">
+                <a class="card" href="https://bbva-fusion-latam.atlassian.net/servicedesk/customer/portal/166/group/137/create/369" target="_blank" data-keywords="solicitar usuario administrador cyberark acceso bases datos cuentas servicio" tabindex="0">
+                    <span>¿Quieres solicitar un usuario administrador en Cyberark, acceder a bases de datos productivas o gestionar cuentas de servicio, usuarios máquina, robot o transaccionales?</span>
+                    <i class="fas fa-external-link-alt external-link-icon"></i>
+                </a>
+            </div>
+        </div>
+
+        <div id="tab-audit" class="tab-content" data-category="Auditorías & Info">
+            <div class="card-grid content">
+                <a class="card" href="https://bbva-fusion-latam.atlassian.net/servicedesk/customer/portal/166/group/137/create/381" target="_blank" data-keywords="informacion accesos usuario sistema" tabindex="0">
+                    <span>¿Buscas info sobre los accesos de un usuario en el sistema?</span>
+                    <i class="fas fa-external-link-alt external-link-icon"></i>
+                </a>
+                <a class="card" href="https://bbva-fusion-latam.atlassian.net/servicedesk/customer/portal/166/group/137/create/353" target="_blank" data-keywords="informacion accesos perfiles auditoria interna externa" tabindex="0">
+                    <span>¿Buscas info sobre accesos o perfiles para una auditoría interna o externa?</span>
+                    <i class="fas fa-external-link-alt external-link-icon"></i>
+                </a>
+            </div>
+        </div>
+
+        <div id="tab-reports" class="tab-content" data-category="Reportes Críticos">
+            <div class="card-grid content">
+                <a class="card" href="https://bbva-fusion-latam.atlassian.net/servicedesk/customer/portal/166/group/137/create/357" target="_blank" data-keywords="reportar novedad critica personal talento cultura" tabindex="0">
+                    <span>¿Necesitas reportar una novedad crítica de personal en Talento & Cultura?</span>
+                    <i class="fas fa-external-link-alt external-link-icon"></i>
+                </a>
+            </div>
+        </div>
+
+        <hr id="faqSeparator">
+
+        <div class="faq-toggle-container">
+            
+            <button id="toggleFaqButton" aria-expanded="false" aria-controls="faqContentWrapper">
+                Preguntas Frecuentes y Contactos Clave
+                <i class="fas fa-chevron-down"></i>
+            </button>
+            
+            <div id="faqContentWrapper" class="faq-content-wrapper">
+                
+                <div class="faq" id="faqContent">
+                    <details>
+                        <summary tabindex="0"><i class="fas fa-chart-bar"></i> ¿A quién contacto si necesito acceso a un dashboard?</summary>
+                        <p>Puedes contactar al equipo de Data Analytics <a href="mailto:data.analytics.corpsec.col@bbva.com">data.analytics.corpsec.col@bbva.com</a>.</p>
+                    </details>
+                    <details>
+                        <summary tabindex="0"><i class="fas fa-desktop"></i> ¿A quién contacto si necesito acceso a una aplicación?</summary>
+                        <p>Comunícate con el equipo de Acceso y perfiles <a href="mailto:perfilado@bbva.com">perfilado@bbva.com</a>.</p>
+                    </details>
+                    <details>
+                        <summary tabindex="0"><i class="fas fa-ticket-alt"></i> ¿A quién contacto si no se ha resuelto mi ticket y ya superó el tiempo límite?</summary>
+                        <p>Escala el caso al equipo de resolución de incidencias enviando un correo a <a href="mailto:incidencias@bbva.com">incidencias@bbva.com</a> con el número de tu ticket.</p>
+                    </details>
+                    <details>
+                        <summary tabindex="0"><i class="fas fa-exclamation-triangle"></i> ¿Qué hago si sospecho de un intento de phishing?</summary>
+                        <p>No hagas clic en enlaces sospechosos y reporta el incidente de inmediato al equipo de ciberseguridad en <a href="mailto:ciberseguridad@bbva.com">ciberseguridad@bbva.com</a>.</p>
+                    </details>
+                    <details>
+                        <summary tabindex="0"><i class="fas fa-building"></i> ¿Cómo reporto un incidente de seguridad en mi oficina?</summary>
+                        <p>Contacta al responsable de seguridad física de tu oficina o envía un reporte al correo <a href="mailto:seguridad.fisica@bbva.com">seguridad.fisica@bbva.com</a>.</p>
+                    </details>
+                </div>
+            </div>
+            
+        </div>
+        
+    </div>
+
+<div class="management-overlay" id="managementOverlay">
+    
+    <div class="management-close-bar">
+        <button id="managementCloseBtn" aria-label="Cerrar Equipo">
+            <i class="fas fa-times"></i> CERRAR
+        </button>
+    </div>
+    
+    <div class="management-section" id="managementSectionContent">
+        <h2 class="management-section-title">Liderazgo Corporate Security</h2>
+        
+        <div class="management-leader">
+            <div class="management-profile main-leader">
+                <div class="profile-image-container">
+                    <img src="https://i.imgur.com/vN6Ry8R.png" alt="Foto de Nicolás A.">
+                </div>
+                <h4>CISO</h4>
+                <p class="role">Nicolás Acosta.</p>
+            </div>
+        </div>
+        
+        <div class="management-grid">
+            
+            <div class="management-profile">
+                <div class="profile-image-container">
+                    <img src="https://i.imgur.com/trMeyFs.png" alt="Foto de Jair G.">
+                </div>
+                <h4>Physical Security</h4>
+                <p class="role">Jair Gomez.</p>
+            </div>
+            
+            <div class="management-profile">
+                <div class="profile-image-container">
+                    <img src="https://i.imgur.com/6OCLqyR.png" alt="Foto de Sandra H.">
+                </div>
+                <h4>Information Security</h4>
+                <p class="role">Sandra Huerfano.</p>
+            </div>
+            
+            <div class="management-profile">
+                <div class="profile-image-container">
+                    <img src="https://i.imgur.com/xvfxEFB.png" alt="Foto de Nicolás R.">
+                </div>
+                <h4>Security Operations</h4>
+                <p class="role">Nicolás Ramirez.</p>
+            </div>
+            
+            <div class="management-profile">
+                <div class="profile-image-container">
+                    <img src="https://i.imgur.com/89qCcyw.png" alt="Foto de Sofía S.">
+                </div>
+                <h4>Security & People Beh.</h4>
+                <p class="role">Sofía Saavedra.</p>
+            </div>
+            
+            <div class="management-profile">
+                <div class="profile-image-container">
+                    <img src="https://i.imgur.com/Inxh9NH.png" alt="Foto de Daniel R.">
+                </div>
+                <h4>Profiles & Access</h4>
+                <p class="role">Daniel Rivillas.</p>
+            </div>
+            
+            <div class="management-profile">
+                <div class="profile-image-container">
+                    <img src="https://i.imgur.com/j2pV7br.png" alt="Foto de Daniel Lavacude"> 
+                </div>
+                <h4>Data Secur - Data Eng</h4>
+                <p class="role">Daniel Lavacude.</p>
+            </div>
+            
+            <div class="management-profile">
+                <div class="profile-image-container">
+                    <img src="https://i.imgur.com/iTLiKC3.png" alt="Foto de Jaime M.">
+                </div>
+                <h4>Data Analytics</h4>
+                <p class="role">Jaime Molina.</p>
+            </div>
+            
+            <div class="management-profile">
+                <div class="profile-image-container">
+                    <img src="https://i.imgur.com/9U5TBoq.png" alt="Foto de José D.">
+                </div>
+                <h4>Security Architecture</h4>
+                <p class="role">José Chicaiza.</p>
+            </div>
+            
+            <div class="management-profile">
+                <div class="profile-image-container">
+                    <img src="https://i.imgur.com/0N3uKRv.png" alt="Foto de Oscar B.">
+                </div>
+                <h4>I&O Security - Infra</h4>
+                <p class="role">Oscar Bautista.</p>
+            </div>
+            
+            <div class="management-profile">
+                <div class="profile-image-container">
+                    <img src="https://i.imgur.com/l1SZrfX.png" alt="Foto de Dani B.">
+                </div>
+                <h4>Technology For Security</h4>
+                <p class="role">Daniel Borbón.</p>
+            </div>
+            
+            <div class="management-profile">
+                <div class="profile-image-container">
+                    <img src="https://i.imgur.com/Flrji8t.png" alt="Foto de Milagros L.">
+                </div>
+                <h4>SSDLC - Systems</h4>
+                <p class="role">Milagros Lastra.</p>
+            </div>
+            
+            <div class="management-profile">
+                <div class="profile-image-container">
+                    <img src="https://i.imgur.com/RNqQpuW.png" alt="Foto de Laura N.">
+                </div>
+                <h4>Ciso Office</h4>
+                <p class="role">Laura Niño.</p>
+            </div>
+        </div>
+    </div>
+    
+</div>
+
+    <div class="fab-wrapper" id="fabWrapper">
+
+        <button class="fab-action" id="suggestionsButton" title="Sugerencias" tabindex="0">
+            <i class="fas fa-lightbulb"></i>
+        </button>
+
+        <div class="chatbot-button" id="chatbotButton" title="SECBOT" tabindex="0">
+            <i class="fas fa-robot"></i>
+        </div>
+        
+        <button class="fab-toggle-all" id="fabToggleAll" title="Ocultar Acciones" tabindex="0">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+        
+    </div>
+    
+    <div class="chatbot-container" id="chatbotContainer">
+        <div class="chatbot-header">
+            <h3>SECBOT</h3>
+            <i class="fas fa-times close-chat" id="closeChat" tabindex="0"></i>
+        </div>
+        <div class="chatbot-body" id="chatbotBody"></div>
+        <div class="chat-input-container">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Escribe tu pregunta..." aria-label="Escribe tu pregunta">
+            <button class="chat-send" id="chatSend" aria-label="Enviar Mensaje"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2025 BBVA Corporate Security | <a href="mailto:soporte.corpsec@bbva.com" style="color: #a3d8f4;">soporte.corpsec@bbva.com</a></p>
+    </footer>
+
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const searchIcon = document.getElementById('searchIcon');
+        const resetIcon = document.getElementById('resetIcon');
+        const suggestionsBox = document.getElementById('suggestions');
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const allCards = document.querySelectorAll('.card-grid.content .card');
+        
+        const chatbotButton = document.getElementById('chatbotButton');
+        const chatbotContainer = document.getElementById('chatbotContainer');
+        const closeChat = document.getElementById('closeChat');
+        const chatInput = document.getElementById('chatInput');
+        const chatSend = document.getElementById('chatSend');
+        const chatbotBody = document.getElementById('chatbotBody');
+
+        // --- Nuevas constantes para el Management Overlay ---
+        const toggleManagementLink = document.getElementById('toggleManagementLink');
+        const managementOverlay = document.getElementById('managementOverlay');
+        const managementCloseBtn = document.getElementById('managementCloseBtn');
+        
+        // --- Constantes para GRUPO FAB (NUEVO) ---
+        const fabWrapper = document.getElementById('fabWrapper');
+        const fabToggleAll = document.getElementById('fabToggleAll');
+        const suggestionsButton = document.getElementById('suggestionsButton');
+        let fabHideTimer; // Timer para ocultar automáticamente
+        
+        // --- JS para el Menú Lateral (Sidebar) ---
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebarMenu = document.getElementById('sidebarMenu');
+        const sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
+        const hamburgerIcon = document.getElementById('hamburgerIcon');
+        const closeIcon = document.getElementById('closeIcon');
+
+        function toggleMenu() {
+            const isVisible = sidebarMenu.classList.toggle('visible');
+            
+            // Cambia la clase en el botón del header y el estado aria
+            menuToggle.classList.toggle('active', isVisible);
+            menuToggle.setAttribute('aria-expanded', isVisible);
+            
+            // Si el menú se abre, se oculta el buscador
+            if (isVisible && searchInput.classList.contains('visible')) {
+                searchInput.value = '';
+                searchInput.classList.remove('visible');
+                searchInput.classList.remove('has-query');
+                // resetIcon.style.display = 'none'; // <- JS CORREGIDO (Eliminado)
+                suggestionsBox.style.display = 'none';
+                filterCards('');
+            }
+        }
+
+        function toggleManagementOverlay() {
+            // 1. Cierra el sidebar si está abierto
+            if (sidebarMenu.classList.contains('visible')) {
+                toggleMenu();
+            }
+            
+            // 2. Abre/Cierra el overlay
+            managementOverlay.classList.toggle('visible');
+            
+            // 3. Controla el scroll del cuerpo de la página
+            document.body.style.overflow = managementOverlay.classList.contains('visible') ? 'hidden' : 'auto';
+        }
+
+
+        // Asignar eventos
+        menuToggle.addEventListener('click', toggleMenu);
+        sidebarCloseBtn.addEventListener('click', toggleMenu);
+        
+        toggleManagementLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            toggleManagementOverlay();
+        });
+
+        managementCloseBtn.addEventListener('click', toggleManagementOverlay);
+
+
+        // Cierra el menú si se hace clic fuera del menú lateral
+        document.addEventListener('click', (event) => {
+            const isClickInsideSidebar = sidebarMenu.contains(event.target);
+            const isClickOnToggle = menuToggle.contains(event.target);
+            
+            if (sidebarMenu.classList.contains('visible') && !isClickInsideSidebar && !isClickOnToggle) {
+                toggleMenu();
+            }
+        });
+
+        // Cierra el overlay si se presiona la tecla ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && managementOverlay.classList.contains('visible')) {
+                toggleManagementOverlay();
+            }
+        });
+        
+        // --- JS para el Carrusel de Noticias con Puntos ---
+        const slides = document.querySelectorAll('.carousel-slide');
+        const dotsContainer = document.getElementById('carouselDots');
+        const dots = document.querySelectorAll('.dot');
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+        let carouselInterval;
+
+        function updateCarousel(index) {
+            currentSlide = index;
+            
+            slides.forEach(slide => slide.classList.remove('active'));
+            dots.forEach(dot => dot.classList.remove('active'));
+
+            slides[currentSlide].classList.add('active');
+            dots[currentSlide].classList.add('active');
+        }
+
+        function startAutoSlide() {
+            clearInterval(carouselInterval);
+            carouselInterval = setInterval(() => {
+                let nextSlide = (currentSlide + 1) % totalSlides;
+                updateCarousel(nextSlide);
+            }, 5000); 
+        }
+
+        dots.forEach(dot => {
+            dot.addEventListener('click', (e) => {
+                const index = parseInt(e.target.getAttribute('data-slide-index'));
+                updateCarousel(index);
+                startAutoSlide(); 
+            });
+        });
+        
+        slides.forEach(slide => {
+            slide.addEventListener('click', (e) => {
+                const link = e.currentTarget.getAttribute('data-link');
+                if (link && link !== '#') {
+                    window.open(link, '_blank');
+                } else if (link === '#') {
+                    alert('Clic en noticia. Reemplaza el data-link="#" con la URL de la noticia.');
+                }
+            });
+        });
+        
+        // --- JS para FAQ Desplegable ---
+        const toggleFaqButton = document.getElementById('toggleFaqButton');
+        const faqContentWrapper = document.getElementById('faqContentWrapper');
+
+        toggleFaqButton.addEventListener('click', () => {
+            const isExpanded = toggleFaqButton.getAttribute('aria-expanded') === 'true';
+            toggleFaqButton.setAttribute('aria-expanded', String(!isExpanded));
+
+            if (!isExpanded) {
+                faqContentWrapper.style.maxHeight = faqContentWrapper.scrollHeight + "px";
+            } else {
+                faqContentWrapper.style.maxHeight = faqContentWrapper.scrollHeight + "px";
+                
+                setTimeout(() => {
+                    faqContentWrapper.style.maxHeight = "0";
+                }, 10);
+            }
+        });
+
+        // --- Funciones de Búsqueda y Filtro (existentes) ---
+
+        function appendMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('chat-message', sender);
+            const textDiv = document.createElement('div');
+            textDiv.classList.add('message');
+            textDiv.textContent = text;
+            messageDiv.appendChild(textDiv);
+            chatbotBody.appendChild(messageDiv);
+            chatbotBody.scrollTop = chatbotBody.scrollHeight;
+        }
+
+        function appendMessageRaw(html, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('chat-message', sender);
+            const textDiv = document.createElement('div');
+            textDiv.classList.add('message');
+            textDiv.innerHTML = html;
+            messageDiv.appendChild(textDiv);
+            chatbotBody.appendChild(messageDiv);
+            chatbotBody.scrollTop = chatbotBody.scrollHeight;
+        }
+
+        function showLoading() {
+            const loadingHtml = '<div class="loading-dots"><span></span><span></span><span></span></div>';
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('chat-message', 'bot', 'loading');
+            messageDiv.id = 'loadingMessage';
+            const textDiv = document.createElement('div');
+            textDiv.classList.add('message');
+            textDiv.innerHTML = loadingHtml;
+            messageDiv.appendChild(textDiv);
+            chatbotBody.appendChild(messageDiv);
+            chatbotBody.scrollTop = chatbotBody.scrollHeight;
+        }
+
+        function removeLoading() {
+            const loadingMessage = document.getElementById('loadingMessage');
+            if (loadingMessage) loadingMessage.remove();
+        }
+
+        function sendMessage() {
+            const userMessage = chatInput.value.trim();
+            if (userMessage === '') return;
+
+            appendMessage(userMessage, 'user');
+            chatInput.value = '';
+            showLoading();
+
+            const query = userMessage.toLowerCase().trim();
+            let matches = [];
+            const queryTokens = query.split(/\s+/).filter(token => token.length > 2);
+            const searchTerms = queryTokens.length > 0 ? queryTokens : [query];
+
+            allCards.forEach(card => {
+                const cardText = card.querySelector('span').textContent.toLowerCase();
+                const keywords = card.getAttribute('data-keywords').toLowerCase();
+                const url = card.href;
+                const tabElement = card.closest('.tab-content');
+                let tabName = 'Trámite';
+                if (tabElement) {
+                    const tabButton = document.querySelector(`.tab-button[onclick*="'${tabElement.id}'"]`);
+                    tabName = tabButton ? tabButton.getAttribute('data-category') : 'Categoría Desconocida';
+                }
+
+                let isMatch = false;
+                for (const term of searchTerms) {
+                    if (cardText.includes(term) || keywords.includes(term)) {
+                        isMatch = true;
+                        break;
+                    }
+                }
+
+                if (url && isMatch) {
+                    matches.push({ question: cardText, url: url, tab: tabName });
+                }
+            });
+
+            const uniqueMatches = Array.from(new Set(matches.map(m => m.url)))
+                .map(url => matches.find(m => m.url === url));
+
+            setTimeout(() => {
+                removeLoading();
+                let botResponse = '';
+
+                if (uniqueMatches.length > 0) {
+                    botResponse = `¡Encontré **${uniqueMatches.length}** resultados relevantes! Aquí tienes los enlaces que buscas:`;
+
+                    uniqueMatches.forEach((match, index) => {
+                        botResponse += `<br><br><strong>${index + 1}. ${match.tab}:</strong> ${match.question.replace(/\*\*|¿|\?/g, '')}<br><a href="${match.url}" target="_blank">Abrir Solicitud <i class="fas fa-external-link-alt"></i></a>`;
+                    });
+
+                    botResponse += `<br><br>Si necesitas más ayuda, intenta con otras palabras clave.`;
+                } else {
+                    botResponse = `Lo siento, no pude encontrar ningún resultado para **"${userMessage}"**. Intenta buscar con una palabra clave diferente o revisa las secciones de preguntas frecuentes y pestañas del portal.`;
+                }
+
+                appendMessageRaw(botResponse, 'bot');
+            }, 1000);
+        }
+
+        function initialBotGreeting() {
+            const welcomeMessage = "¡Hola! Soy SECBOT, tu asistente de seguridad. Escribe tu pregunta (por ejemplo: **acceso**) y te ayudaré con el enlace directo.";
+            appendMessageRaw(welcomeMessage, 'bot');
+        }
+
+        // --- Lógica del Chatbot (MODIFICADA para FAB) ---
+        chatbotButton.addEventListener('click', () => {
+            const isVisible = chatbotContainer.style.display === 'flex';
+            chatbotContainer.style.display = isVisible ? 'none' : 'flex';
+            if (!isVisible) chatInput.focus();
+            
+            // LÓGICA AÑADIDA:
+            // Si se abre el chat, colapsar los botones
+            if (!isVisible) {
+                fabWrapper.classList.add('collapsed');
+                clearTimeout(fabHideTimer); // Cancela el timer si estaba activo
+                fabToggleAll.title = "Mostrar Acciones";
+            }
+        });
+
+        closeChat.addEventListener('click', () => {
+            chatbotContainer.style.display = 'none';
+        });
+
+        closeChat.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                chatbotContainer.style.display = 'none';
+            }
+        });
+
+        chatSend.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        function openTab(evt, tabId) {
+            const currentTab = document.getElementById(tabId);
+            const isActive = evt.currentTarget.classList.contains('active');
+            const currentQuery = searchInput.value.toLowerCase().trim();
+
+            if (isActive) {
+                evt.currentTarget.classList.remove('active');
+                currentTab.classList.remove('active');
+                filterCards(currentQuery, null);
+                return;
+            }
+
+            tabContents.forEach(tabContent => tabContent.classList.remove('active'));
+            tabButtons.forEach(tabButton => tabButton.classList.remove('active'));
+
+            currentTab.classList.add('active');
+            evt.currentTarget.classList.add('active');
+            filterCards(currentQuery, tabId);
+
+            const firstCard = currentTab.querySelector('.card');
+            if (firstCard) firstCard.focus();
+        }
+
+        function getUniqueSuggestions() {
+            const suggestions = new Set();
+            allCards.forEach(card => {
+                card.getAttribute('data-keywords').split(' ').forEach(keyword => {
+                    if (keyword.length > 2) suggestions.add(keyword.trim());
+                });
+                const cardText = card.querySelector('span').textContent.toLowerCase().trim().replace(/¿|\?/g, '');
+                if (cardText.length > 2) suggestions.add(cardText);
+            });
+            return Array.from(suggestions);
+        }
+
+        let availableSuggestions = getUniqueSuggestions();
+
+        function showSuggestions(query) {
+            suggestionsBox.innerHTML = '';
+            if (query.length < 3) {
+                suggestionsBox.style.display = 'none';
+                return;
+            }
+
+            const filteredSuggestions = availableSuggestions.filter(suggestion => suggestion.includes(query)).slice(0, 5);
+
+            if (filteredSuggestions.length > 0) {
+                filteredSuggestions.forEach(suggestion => {
+                    const div = document.createElement('div');
+                    div.textContent = suggestion;
+                    div.addEventListener('click', () => {
+                        searchInput.value = suggestion;
+                        suggestionsBox.style.display = 'none';
+                        filterCards(suggestion);
+                    });
+                    suggestionsBox.appendChild(div);
+                });
+                suggestionsBox.style.display = 'block';
+            } else {
+                suggestionsBox.style.display = 'none';
+            }
+        }
+
+        function filterCards(query, tabToForceId = null) {
+            let tabCounts = {};
+            let firstMatchTabId = '';
+            let currentActiveTabId = tabToForceId || document.querySelector('.tab-button.active')?.getAttribute('onclick')?.match(/'([^']+)'/)?.[1];
+
+            tabButtons.forEach(button => {
+                const badge = button.querySelector('.count-badge');
+                badge.textContent = '';
+                button.classList.remove('has-results');
+            });
+
+            if (query.length === 0) {
+                searchInput.classList.remove('has-query');
+                suggestionsBox.style.display = 'none';
+                tabContents.forEach(content => content.classList.remove('active'));
+                tabButtons.forEach(button => button.classList.remove('active'));
+
+                allCards.forEach(card => {
+                    const tabContent = card.closest('.tab-content');
+                    if (tabContent && tabContent.id === currentActiveTabId) {
+                        card.style.display = 'flex';
+                        tabCounts[currentActiveTabId] = document.querySelectorAll(`#${currentActiveTabId} .card`).length;
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                if (currentActiveTabId) {
+                    const buttonToActivate = document.querySelector(`.tab-button[onclick*="'${currentActiveTabId}'"]`);
+                    if (buttonToActivate) {
+                        buttonToActivate.classList.add('active');
+                        buttonToActivate.classList.add('has-results');
+                        buttonToActivate.querySelector('.count-badge').textContent = `(${tabCounts[currentActiveTabId]})`;
+                    }
+                    document.getElementById(currentActiveTabId).classList.add('active');
+                }
+                return;
+            }
+
+            searchInput.classList.add('has-query');
+
+            allCards.forEach(card => {
+                const cardText = card.querySelector('span').textContent.toLowerCase();
+                const keywords = card.getAttribute('data-keywords').toLowerCase();
+                const tabContent = card.closest('.tab-content');
+                const isMatch = cardText.includes(query) || keywords.includes(query);
+
+                if (isMatch) {
+                    if (tabContent) {
+                        tabCounts[tabContent.id] = (tabCounts[tabContent.id] || 0) + 1;
+                        if (!firstMatchTabId) firstMatchTabId = tabContent.id;
+                    }
+                }
+                card.style.display = 'none';
+            });
+
+            let tabToActivateId = currentActiveTabId || firstMatchTabId;
+
+            tabContents.forEach(content => content.classList.remove('active'));
+            tabButtons.forEach(button => button.classList.remove('active'));
+
+            if (tabToActivateId && tabCounts[tabToActivateId] > 0) {
+                const tabToOpen = document.getElementById(tabToActivateId);
+                const buttonToActivate = document.querySelector(`.tab-button[onclick*="'${tabToActivateId}'"]`);
+                tabToOpen.classList.add('active');
+                if (buttonToActivate) buttonToActivate.classList.add('active');
+            }
+
+            currentActiveTabId = document.querySelector('.tab-button.active')?.getAttribute('onclick')?.match(/'([^']+)'/)?.[1];
+
+            allCards.forEach(card => {
+                const tabContent = card.closest('.tab-content');
+                const cardText = card.querySelector('span').textContent.toLowerCase();
+                const keywords = card.getAttribute('data-keywords').toLowerCase();
+                const isMatch = cardText.includes(query) || keywords.includes(query);
+
+                if (isMatch && tabContent && tabContent.id === currentActiveTabId) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            tabButtons.forEach(button => {
+                const tabId = button.getAttribute('onclick').match(/'([^']+)'/)?.[1];
+                const count = tabCounts[tabId] || 0;
+                const badge = button.querySelector('.count-badge');
+                if (count > 0) {
+                    badge.textContent = `(${count})`;
+                    button.classList.add('has-results');
+                } else {
+                    badge.textContent = '';
+                    button.classList.remove('has-results');
+                }
+            });
+        }
+
+        // --- JS CORREGIDO (Lógica del Buscador) ---
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase().trim();
+            if (query.length > 0) {
+                // resetIcon.style.display = 'block'; // <--- ELIMINADO
+                searchInput.classList.add('has-query');
+                showSuggestions(query);
+                filterCards(query);
+            } else {
+                // resetIcon.style.display = 'none'; // <--- ELIMINADO
+                searchInput.classList.remove('has-query');
+                suggestionsBox.style.display = 'none';
+                filterCards('');
+            }
+        });
+
+        searchIcon.addEventListener('click', () => {
+            const isVisible = searchInput.classList.contains('visible');
+            if (!isVisible) {
+                searchInput.classList.add('visible');
+                searchInput.focus();
+            } else if (searchInput.value.length > 0) {
+                filterCards(searchInput.value.toLowerCase().trim());
+            } else {
+                searchInput.classList.remove('visible');
+                searchInput.classList.add('hidden');
+                // resetIcon.style.display = 'none'; // <--- ELIMINADO
+                suggestionsBox.style.display = 'none';
+                filterCards('');
+            }
+        });
+
+        resetIcon.addEventListener('click', () => {
+            searchInput.value = '';
+            searchInput.classList.remove('has-query');
+            suggestionsBox.style.display = 'none';
+            filterCards('');
+            searchInput.focus(); // Añadido para mejor UX
+        });
+
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                filterCards(searchInput.value.toLowerCase().trim());
+                suggestionsBox.style.display = 'none';
+            }
+        });
+
+        window.addEventListener('load', () => {
+            filterCards('');
+        });
+        
+        // --- Lógica de Carga de Página (MODIFICADA para FAB) ---
+        document.addEventListener('DOMContentLoaded', () => {
+             initialBotGreeting();
+             updateCarousel(0); 
+             startAutoSlide(); 
+             
+             // --- LÓGICA NUEVA PARA BOTONES FLOTANTES ---
+            
+             // 1. Mostrar botones al cargar (quitando 'collapsed')
+             fabWrapper.classList.remove('collapsed');
+             fabToggleAll.title = "Ocultar Acciones";
+
+             // 2. Ocultarlos automáticamente después de 4 segundos
+             fabHideTimer = setTimeout(() => {
+                 fabWrapper.classList.add('collapsed');
+                 fabToggleAll.title = "Mostrar Acciones";
+             }, 4000); // 4 segundos
+
+             // 3. Toggle manual al hacer clic en la flecha
+             fabToggleAll.addEventListener('click', () => {
+                 clearTimeout(fabHideTimer); // Cancelar el auto-ocultar si el usuario interactúa
+                 fabWrapper.classList.toggle('collapsed');
+                 
+                 // Actualizar el 'title' (tooltip) del botón
+                 const isCollapsed = fabWrapper.classList.contains('collapsed');
+                 fabToggleAll.title = isCollapsed ? "Mostrar Acciones" : "Ocultar Acciones";
+             });
+
+             // 4. Acción del botón de sugerencias (Por ahora, una alerta)
+             suggestionsButton.addEventListener('click', () => {
+                 alert('Aquí se mostraría la ventana de sugerencias.');
+                 // Opcional: ocultar botones después de hacer clic
+                 clearTimeout(fabHideTimer);
+                 fabWrapper.classList.add('collapsed');
+                 fabToggleAll.title = "Mostrar Acciones";
+             });
+             // --- FIN DE LÓGICA NUEVA ---
+        });
+    </script>
+</body>
+</html>
